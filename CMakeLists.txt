@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 4.1)
-project(AR_Projekat_2)
+project(ImageManipulationAR)
 
 set(CMAKE_CXX_STANDARD 20)
 
