@@ -12,6 +12,68 @@ Pixel::Pixel(uint8_t r, uint8_t g, uint8_t b) {
     this->b = b;
 }
 
+Pixel::Pixel(const Pixel &pixel) {
+    this->r = pixel.r;
+    this->g = pixel.g;
+    this->b = pixel.b;
+}
+
+Pixel::Pixel(const processingPixel &pixel) {
+    this->r = util::clampByte(pixel.r);
+    this->g = util::clampByte(pixel.g);
+    this->b = util::clampByte(pixel.b);
+}
+
+processingPixel::processingPixel() {
+    this->r = 0;
+    this->g = 0;
+    this->b = 0;
+}
+
+processingPixel::processingPixel(int r, int g, int b) {
+    this->r = r;
+    this->g = g;
+    this->b = b;
+}
+
+processingPixel::processingPixel(const processingPixel &pixel) {
+    this->r = pixel.r;
+    this->g = pixel.g;
+    this->b = pixel.b;
+}
+
+processingPixel::processingPixel(const Pixel& pixel) {
+    this->r = pixel.r;
+    this->g = pixel.g;
+    this->b = pixel.b;
+}
+
+processingPixel processingPixel::operator*(const int &o) const {
+    int r = this->r * o;
+    int g = this->g * o;
+    int b = this->b * o;
+    return processingPixel(this->r * o, this->g * o, this->b * o);
+}
+
+processingPixel processingPixel::operator/(const int &o) const {
+    int r = this->r / o;
+    int g = this->g / o;
+    int b = this->b / o;
+    return processingPixel(this->r / o, this->g / o, this->b / o);
+}
+
+processingPixel processingPixel::operator+(const processingPixel &o) const {
+    return processingPixel(this-> r + o.r, this-> g + o.g, this-> b + o.b);
+}
+
+processingPixel & processingPixel::operator+=(const processingPixel &processing_pixel) {
+    this->r += processing_pixel.r;
+    this->g += processing_pixel.g;
+    this->b += processing_pixel.b;
+
+    return *this;
+}
+
 Image::Image() {
     this->height = 0;
     this->width = 0;
@@ -55,6 +117,17 @@ Image::Image(std::ifstream&& bmp) {
 
 }
 
+Image::Image(const Image &image) {
+    this->header = image.header;
+    this->infoHeader = image.infoHeader;
+    this->width = image.width;
+    this->height = image.height;
+    this->pixelArray = new Pixel[this->height * this->width];
+    for (int i = 0; i < this->height * this->width; i++) {
+        this->pixelArray[i] = Pixel(image.pixelArray[i]);
+    }
+}
+
 Image::~Image() {
     delete[] this->pixelArray;
 }
@@ -71,7 +144,7 @@ int Image::getWidth() const {
     return this->width;
 }
 
-void Image::save(std::string path) {
+void Image::save(const std::string& path) {
     std::ofstream out(path, std::ios::out | std::ios::binary);
     out.write(reinterpret_cast<char *>(&this->header), 14);
     out.write(reinterpret_cast<char *>(&this->infoHeader), 40);
